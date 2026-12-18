@@ -11,8 +11,12 @@ import type { DiscordClient } from "./discord.js";
 import { registerExtraTools } from "./extra-tools.js";
 import { knownPermissionNames, permissionBits } from "./permissions.js";
 import { evaluateReleaseReadiness, guildMemberRoute } from "./readiness.js";
+import { registerMoreOperations } from "./more-operations.js";
+import { registerNewOperations } from "./new-operations.js";
 import { jsonResult } from "./results.js";
 import type { StateStore } from "./state.js";
+import { LEGACY_TOOL_NAMES, TOOL_GROUPS } from "./tool-groups.js";
+import { registerGroupedTools, registerLegacyTools, ToolCollector } from "./tool-router.js";
 
 const Snowflake = z.string().regex(/^\d{17,20}$/);
 const JsonObject = z.record(z.string(), z.unknown());
@@ -35,7 +39,27 @@ export function bulkDeleteConfirmation(channelId: string, messageIds: string[]):
   return `BULK DELETE MESSAGES ${channelId} ${messageIds.length} MESSAGES ${changeDigest(body)}`;
 }
 
+/**
+ * Publish the grouped MCP surface. Internal handlers (the pre-0.2.0 tools and the 0.2.0
+ * operations) are captured by a collector and routed through 15 grouped tools; with
+ * DISCORD_LEGACY_TOOLS=true the old tool names are published as well.
+ */
 export function registerTools(args: {
+  server: McpServer;
+  client: DiscordClient;
+  config: AppConfig;
+  store: StateStore;
+}): ToolCollector {
+  const collector = new ToolCollector();
+  registerInternalTools({ ...args, server: collector.asServer() });
+  registerNewOperations({ server: collector.asServer(), client: args.client });
+  registerMoreOperations({ server: collector.asServer(), client: args.client });
+  registerGroupedTools(args.server, collector, TOOL_GROUPS);
+  if (args.config.legacyTools === true) registerLegacyTools(args.server, collector, LEGACY_TOOL_NAMES);
+  return collector;
+}
+
+function registerInternalTools(args: {
   server: McpServer;
   client: DiscordClient;
   config: AppConfig;

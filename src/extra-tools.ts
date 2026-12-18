@@ -11,7 +11,7 @@ const JsonObject = z.record(z.string(), z.unknown());
 const DryRun = z.boolean().default(true);
 type Method = "POST" | "PUT" | "PATCH" | "DELETE";
 
-interface WriteInput {
+export interface WriteInput {
   method: Method;
   route: string;
   operation: string;
@@ -21,11 +21,12 @@ interface WriteInput {
   appendToFormData?: boolean;
   reason?: string;
   destructive?: boolean;
+  risk?: "ordinary" | "privileged" | "destructive";
   confirm?: string;
   expectedConfirmation?: string;
 }
 
-async function runWrite(client: DiscordClient, input: WriteInput) {
+export async function runWrite(client: DiscordClient, input: WriteInput) {
   if (input.dryRun) {
     const expectedConfirmation = input.expectedConfirmation === undefined
       ? undefined
@@ -44,6 +45,7 @@ async function runWrite(client: DiscordClient, input: WriteInput) {
   client.policy.assertWrite({
     operation: input.operation,
     destructive: input.destructive,
+    ...(input.risk === undefined ? {} : { risk: input.risk }),
     confirmation: input.confirm,
     expectedConfirmation: input.expectedConfirmation
   });

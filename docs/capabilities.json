@@ -1,172 +1,86 @@
 {
   "generatedFrom": "MCP tools/list",
-  "mcpTools": 49,
-  "schemaDeclaredOperations": 168,
+  "mcpTools": 15,
+  "schemaDeclaredOperations": 201,
   "mcpResources": 3,
-  "schemaJsonBytes": 35910,
+  "schemaJsonBytes": 67584,
   "tools": [
     {
-      "name": "discord_application_assets",
-      "description": "Manage this application's emojis and linked-role metadata schema.",
+      "name": "discord_blueprints",
+      "description": "Describe a server layout (roles, categories, channels, overwrites, settings) as a version-1 JSON blueprint, compare it with the live server (plan) and apply it idempotently (apply). Apply only creates or updates resources the blueprint names and never deletes unmanaged ones; it is restart-safe through a local execution journal. Use discord_server (export_snapshot) to capture the current layout first. Writes default to dryRun=true and only return the planned request. If the preview contains expectedConfirmation, repeat the identical call with dryRun=false and confirm set to that one-time string (it expires after a few minutes). DISCORD_MODE=read-only rejects every write; privileged changes need DISCORD_MODE=full, and destructive ones also need DISCORD_ENABLE_DESTRUCTIVE=true. Plans touching permissions or guild settings are privileged. Returns the action plan, the dry-run preview with its confirmation, or the execution result.",
       "actions": [
-        "list_emojis",
-        "get_emoji",
-        "create_emoji",
-        "modify_emoji",
-        "delete_emoji",
-        "get_role_connection_metadata",
-        "update_role_connection_metadata"
+        "plan",
+        "apply"
       ],
-      "schemaJsonBytes": 1153,
-      "schemaSha256": "aaf5938dbbf3244333a2c2563a07e4eefa584221a04f80d9488b6a834b8ff474",
-      "annotations": {}
+      "schemaJsonBytes": 5008,
+      "schemaSha256": "3ac706cafed9f795eb47b82e95eebd7ccf7d8d17d2a41e892d872eaa85f9143c",
+      "annotations": {
+        "title": "Plan and apply server blueprints",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
     },
     {
-      "name": "discord_application_command",
-      "description": "List and manage this application's guild-scoped or global slash, user, and message commands.",
+      "name": "discord_channels",
+      "description": "Create, edit, delete and reorder channels and categories of any type, manage role/member permission overwrites and invites, follow announcement channels, show typing and set a voice-channel status. Use discord_server (list_channels) to find channel IDs and discord_threads for threads and forum posts. Writes default to dryRun=true and only return the planned request. If the preview contains expectedConfirmation, repeat the identical call with dryRun=false and confirm set to that one-time string (it expires after a few minutes). DISCORD_MODE=read-only rejects every write; privileged changes need DISCORD_MODE=full, and destructive ones also need DISCORD_ENABLE_DESTRUCTIVE=true. Permission overwrites are privileged; deleting a channel, a permission overwrite or an invite is destructive. Returns the dry-run preview, Discord's channel or invite object, or a list.",
       "actions": [
-        "list",
         "get",
         "upsert",
-        "modify",
         "delete",
-        "bulk_overwrite"
-      ],
-      "schemaJsonBytes": 717,
-      "schemaSha256": "29e1a1836d0bb59290c8108c8d08b92c68abf4dedffb2013b9a55564ea037791",
-      "annotations": {}
-    },
-    {
-      "name": "discord_apply_blueprint",
-      "description": "Idempotently create/update resources from one blueprint without deleting unmanaged resources. Guild settings, role permissions, or overwrites make the plan privileged and require full mode plus dry-run confirmation.",
-      "actions": [
-        "discord_apply_blueprint"
-      ],
-      "schemaJsonBytes": 4204,
-      "schemaSha256": "3b83b644c0baca7801b724f21e8a450b51ecc97a8a21106c427840d825c27d7e",
-      "annotations": {}
-    },
-    {
-      "name": "discord_audit_log",
-      "description": "Read Discord audit log entries for the allowed guild.",
-      "actions": [
-        "discord_audit_log"
-      ],
-      "schemaJsonBytes": 417,
-      "schemaSha256": "b5d3b320f273e71b8201d0e09ee56f79a0bd3bef438c91cbd23c22e7dd4ec527",
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
-      }
-    },
-    {
-      "name": "discord_automod",
-      "description": "List, create, modify, or delete Discord AutoMod rules. Create and modify are privileged; delete retains destructive gating.",
-      "actions": [
-        "list",
-        "create",
-        "modify",
-        "delete"
-      ],
-      "schemaJsonBytes": 503,
-      "schemaSha256": "c66bd8f2af995a8bd993e75e3f6f460b8d58116af143082f56d32cd3788b1777",
-      "annotations": {}
-    },
-    {
-      "name": "discord_capabilities",
-      "description": "Describe or search named Discord operation families and their safety requirements without making a network request.",
-      "actions": [
-        "discord_capabilities"
-      ],
-      "schemaJsonBytes": 197,
-      "schemaSha256": "4ba2b48daf0dafa596960989fcdf24c40192c1e3eb0743c2998afcbb041ed3d4",
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "discord_channel_operations",
-      "description": "Inspect a channel, follow an announcement channel, trigger typing, or set a voice-channel status.",
-      "actions": [
-        "get",
+        "reorder",
+        "list_permissions",
+        "set_permission",
+        "delete_permission",
         "follow_announcement",
         "trigger_typing",
-        "set_voice_status"
+        "set_voice_status",
+        "list_channel_invites",
+        "list_guild_invites",
+        "get_invite",
+        "create_invite",
+        "delete_invite"
       ],
-      "schemaJsonBytes": 554,
-      "schemaSha256": "a6f6cb58fe1d44428f62f65b5febb2c44e8869c2ade8049c5e021d6971899e06",
-      "annotations": {}
-    },
-    {
-      "name": "discord_current_application",
-      "description": "Read or modify the current Discord application profile and installation metadata. Modifications are privileged and require the one-time confirmation returned by dry-run.",
-      "actions": [
-        "get",
-        "modify"
-      ],
-      "schemaJsonBytes": 369,
-      "schemaSha256": "292b3bbf2e65ac3761c24fba65715be1258e196098a85dc4772cd93713ed1c99",
-      "annotations": {}
-    },
-    {
-      "name": "discord_current_bot_profile",
-      "description": "Read or modify this operator bot's username, avatar, and banner. Modifications are privileged and require the one-time confirmation returned by dry-run.",
-      "actions": [
-        "get",
-        "modify"
-      ],
-      "schemaJsonBytes": 369,
-      "schemaSha256": "292b3bbf2e65ac3761c24fba65715be1258e196098a85dc4772cd93713ed1c99",
-      "annotations": {}
-    },
-    {
-      "name": "discord_delete_channel",
-      "description": "Delete a channel. Requires full mode, destructive enablement, and an exact confirmation string.",
-      "actions": [
-        "discord_delete_channel"
-      ],
-      "schemaJsonBytes": 351,
-      "schemaSha256": "67d35b78477b9d83c83ad13fbcd97202df04a3ca6e2d4136fb69bd0bfae1115c",
-      "annotations": {}
-    },
-    {
-      "name": "discord_delete_role",
-      "description": "Delete a role with an exact confirmation string.",
-      "actions": [
-        "discord_delete_role"
-      ],
-      "schemaJsonBytes": 345,
-      "schemaSha256": "9235f4d94ab4ef462801a3065b82307b5263335270302bab495a20d8ba7533b5",
-      "annotations": {}
-    },
-    {
-      "name": "discord_directory",
-      "description": "Browse guild channels and roles, search members, or inspect bans with guild allowlist enforcement.",
-      "actions": [
-        "list_channels",
-        "find_channels",
-        "list_roles",
-        "search_members",
-        "list_bans",
-        "get_ban"
-      ],
-      "schemaJsonBytes": 666,
-      "schemaSha256": "c242b5c0a11e1774c26af8143daf08ab8a4b821e9e2003e3ad82244f8033491f",
+      "schemaJsonBytes": 4601,
+      "schemaSha256": "3ff406339a6126def0f5cc3801a8e30703e98d0ece21773039c53c85d9bccce4",
       "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
+        "title": "Manage channels",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
         "openWorldHint": true
       }
     },
     {
-      "name": "discord_dm",
-      "description": "Use a one-to-one DM only for recipients explicitly listed in DISCORD_ALLOWED_USER_IDS. The feature is disabled by default.",
+      "name": "discord_community",
+      "description": "Read and change community features: AutoMod rules, onboarding prompts and defaults, the Community welcome screen and Membership Screening rules on the Access page. Use discord_guild_settings for general server settings and discord_moderation to act on individual members. Writes default to dryRun=true and only return the planned request. If the preview contains expectedConfirmation, repeat the identical call with dryRun=false and confirm set to that one-time string (it expires after a few minutes). DISCORD_MODE=read-only rejects every write; privileged changes need DISCORD_MODE=full, and destructive ones also need DISCORD_ENABLE_DESTRUCTIVE=true. AutoMod create/modify and onboarding/screening updates are privileged; deleting a rule is destructive. Returns the dry-run preview or Discord's configuration object.",
+      "actions": [
+        "list_automod_rules",
+        "get_automod_rule",
+        "create_automod_rule",
+        "modify_automod_rule",
+        "delete_automod_rule",
+        "get_onboarding",
+        "update_onboarding",
+        "get_welcome_screen",
+        "update_welcome_screen",
+        "get_membership_screening",
+        "update_membership_screening"
+      ],
+      "schemaJsonBytes": 3436,
+      "schemaSha256": "79c2a436421523f5c4f8f747a9c83cceb2862ea7795e0a6ee5eb7b568f638e20",
+      "annotations": {
+        "title": "Configure community safety and onboarding",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "discord_direct_messages",
+      "description": "Open, read, send, edit and delete one-to-one DMs, only with users listed in DISCORD_ALLOWED_USER_IDS (empty, so disabled, by default); group DMs and other recipients are rejected and the recipient is re-verified on every call. Use discord_messages for guild channels. Writes default to dryRun=true and only return the planned request. If the preview contains expectedConfirmation, repeat the identical call with dryRun=false and confirm set to that one-time string (it expires after a few minutes). DISCORD_MODE=read-only rejects every write; privileged changes need DISCORD_MODE=full, and destructive ones also need DISCORD_ENABLE_DESTRUCTIVE=true. Returns the dry-run preview, the DM channel, or Discord's message objects.",
       "actions": [
         "open",
         "list",
@@ -175,32 +89,173 @@
         "edit",
         "delete"
       ],
-      "schemaJsonBytes": 733,
-      "schemaSha256": "7b5697765f48d81eea9d5817a8731c62c7a2a66f51a5d478a3d0971591e0c46c",
-      "annotations": {}
+      "schemaJsonBytes": 2073,
+      "schemaSha256": "b30d418e0a2452a39a984b3c999f4ea7d54ca925d5412b00a10dfbda082b3694",
+      "annotations": {
+        "title": "Send allowlisted direct messages",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
     },
     {
-      "name": "discord_emoji",
-      "description": "List, create, modify, or delete guild emojis. Create accepts a Discord data URI in body.image.",
+      "name": "discord_events",
+      "description": "Manage scheduled events and their subscribers, and live Stage instances, for an allowlisted server. Use discord_moderation (set_stage_voice_state) to manage who speaks on a stage discord_channels to create the stage or voice channel itself and to manage invites. Writes default to dryRun=true and only return the planned request. If the preview contains expectedConfirmation, repeat the identical call with dryRun=false and confirm set to that one-time string (it expires after a few minutes). DISCORD_MODE=read-only rejects every write; privileged changes need DISCORD_MODE=full, and destructive ones also need DISCORD_ENABLE_DESTRUCTIVE=true. Deleting an event and ending a stage are destructive. Returns the dry-run preview or Discord's event or stage object.",
+      "actions": [
+        "list_events",
+        "get_event",
+        "create_event",
+        "modify_event",
+        "delete_event",
+        "list_event_subscribers",
+        "get_stage",
+        "start_stage",
+        "modify_stage",
+        "end_stage"
+      ],
+      "schemaJsonBytes": 3602,
+      "schemaSha256": "365a40da6b2435a53d9fcad85dec99fab7b44ded8ac252d4cec3381d33438515",
+      "annotations": {
+        "title": "Manage scheduled events and stages",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "discord_expressions",
+      "description": "Manage guild emojis, guild stickers, soundboard sounds and the application's own emojis, browse Discord's standard sticker packs, look up any sticker and play a sound in voice. Uploads take base64 data URIs that are size- and type-checked before any request; data URIs are redacted from previews. Writes default to dryRun=true and only return the planned request. If the preview contains expectedConfirmation, repeat the identical call with dryRun=false and confirm set to that one-time string (it expires after a few minutes). DISCORD_MODE=read-only rejects every write; privileged changes need DISCORD_MODE=full, and destructive ones also need DISCORD_ENABLE_DESTRUCTIVE=true. Deletes are destructive. Returns the dry-run preview or Discord's emoji, sticker or sound object.",
+      "actions": [
+        "list_emojis",
+        "get_emoji",
+        "create_emoji",
+        "modify_emoji",
+        "delete_emoji",
+        "list_stickers",
+        "get_sticker",
+        "list_sticker_packs",
+        "get_sticker_pack",
+        "get_standard_sticker",
+        "create_sticker",
+        "modify_sticker",
+        "delete_sticker",
+        "list_default_sounds",
+        "list_sounds",
+        "get_sound",
+        "create_sound",
+        "modify_sound",
+        "delete_sound",
+        "play_sound",
+        "list_app_emojis",
+        "get_app_emoji",
+        "create_app_emoji",
+        "modify_app_emoji",
+        "delete_app_emoji"
+      ],
+      "schemaJsonBytes": 6424,
+      "schemaSha256": "42065ee72baf2c1cb98834a6e2d29d26ded82ba894b63e0aefb2cb607a6b55b8",
+      "annotations": {
+        "title": "Manage emojis, stickers and sounds",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "discord_guild_settings",
+      "description": "Change server-wide settings: guild name, icon, verification and notification settings, the public widget, guild templates, integrations, the bot's own nickname and making the bot leave the server. Use discord_server (get_guild) to read current settings and discord_community for AutoMod, onboarding, welcome screen and rules screening. Writes default to dryRun=true and only return the planned request. If the preview contains expectedConfirmation, repeat the identical call with dryRun=false and confirm set to that one-time string (it expires after a few minutes). DISCORD_MODE=read-only rejects every write; privileged changes need DISCORD_MODE=full, and destructive ones also need DISCORD_ENABLE_DESTRUCTIVE=true. Security-related guild settings are privileged; deleting a template or integration and leaving the server are destructive. Returns the dry-run preview or Discord's updated object.",
+      "actions": [
+        "modify_guild",
+        "set_bot_nickname",
+        "get_widget_settings",
+        "get_widget",
+        "modify_widget_settings",
+        "get_widget_image_url",
+        "list_templates",
+        "get_template",
+        "create_template",
+        "sync_template",
+        "modify_template",
+        "delete_template",
+        "leave_guild",
+        "delete_integration"
+      ],
+      "schemaJsonBytes": 3952,
+      "schemaSha256": "b9c69cc980a1fdca09506ac838440ad840722becc78a313f63dec6ceca4a0a38",
+      "annotations": {
+        "title": "Configure the server",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "discord_integrations",
+      "description": "Manage what belongs to the bot application and to webhooks: slash/user/message commands and their permissions, the application and bot profile, linked-role metadata, monetization (SKUs, entitlements including test entitlements, subscriptions), Activity instances, and guild webhooks including posting, editing and deleting webhook messages. Webhook tokens and URLs are never returned. Use discord_messages to post as the bot itself. Writes default to dryRun=true and only return the planned request. If the preview contains expectedConfirmation, repeat the identical call with dryRun=false and confirm set to that one-time string (it expires after a few minutes). DISCORD_MODE=read-only rejects every write; privileged changes need DISCORD_MODE=full, and destructive ones also need DISCORD_ENABLE_DESTRUCTIVE=true. Profile, command and webhook lifecycle changes are privileged; deletes are destructive. Returns the dry-run preview or Discord's object.",
+      "actions": [
+        "list_commands",
+        "get_command",
+        "upsert_command",
+        "modify_command",
+        "delete_command",
+        "bulk_overwrite_commands",
+        "list_command_permissions",
+        "get_command_permissions",
+        "get_application",
+        "modify_application",
+        "get_bot_profile",
+        "modify_bot_profile",
+        "get_role_connection_metadata",
+        "update_role_connection_metadata",
+        "list_skus",
+        "list_entitlements",
+        "get_entitlement",
+        "consume_entitlement",
+        "create_test_entitlement",
+        "delete_test_entitlement",
+        "list_sku_subscriptions",
+        "get_sku_subscription",
+        "get_activity_instance",
+        "list_channel_webhooks",
+        "list_guild_webhooks",
+        "get_webhook",
+        "create_webhook",
+        "modify_webhook",
+        "delete_webhook",
+        "execute_webhook",
+        "get_webhook_message",
+        "edit_webhook_message",
+        "delete_webhook_message"
+      ],
+      "schemaJsonBytes": 9668,
+      "schemaSha256": "beb50a2dd27ebed1f7f0594270d1f83d990d7978f22479ac06ba023b92508276",
+      "annotations": {
+        "title": "Manage the bot application and webhooks",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "discord_message_history",
+      "description": "Read-only access to messages in allowlisted guild channels: recent history, one message, pins, indexed search, reaction users and poll voters. Use it to find a messageId before editing, pinning or reacting with discord_messages. `search` needs the privileged Message Content intent; the other actions do not. For direct messages use discord_direct_messages. Never changes anything; returns Discord message objects or lists, newest first, paginated with before/after.",
       "actions": [
         "list",
-        "create",
-        "modify",
-        "delete"
+        "get",
+        "list_pins",
+        "search",
+        "list_reaction_users",
+        "list_poll_voters"
       ],
-      "schemaJsonBytes": 504,
-      "schemaSha256": "2d98b77d4f3c9e880c1a2ecd4d464d066b50576968f7b2c1451d1fb82e910740",
-      "annotations": {}
-    },
-    {
-      "name": "discord_export_snapshot",
-      "description": "Export guild metadata, roles, channels, AutoMod, onboarding, and welcome screen for planning or backup.",
-      "actions": [
-        "discord_export_snapshot"
-      ],
-      "schemaJsonBytes": 286,
-      "schemaSha256": "91387c106c86077e56194f769f40fedfdcb9c3be683d613a4cc3204e4009732a",
+      "schemaJsonBytes": 4785,
+      "schemaSha256": "416dbc4fcda26df7e8f22e1c649023cc164dd48876b8308a3232a69e38b65d04",
       "annotations": {
+        "title": "Read messages",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
@@ -208,8 +263,148 @@
       }
     },
     {
-      "name": "discord_forum_thread",
-      "description": "Create and manage forum posts and text-channel threads, all archive types, and thread membership.",
+      "name": "discord_messages",
+      "description": "Send, reply to, forward, edit, delete, bulk delete, crosspost and pin messages, attach a file, manage reactions and create or end polls in allowlisted guild channels. Use discord_message_history to read messages first, discord_direct_messages for DMs, and discord_integrations (execute_webhook) to post as a webhook. Writes default to dryRun=true and only return the planned request. If the preview contains expectedConfirmation, repeat the identical call with dryRun=false and confirm set to that one-time string (it expires after a few minutes). DISCORD_MODE=read-only rejects every write; privileged changes need DISCORD_MODE=full, and destructive ones also need DISCORD_ENABLE_DESTRUCTIVE=true. Returns the dry-run preview, or Discord's message object / {\"ok\": true} after a real write.",
+      "actions": [
+        "send",
+        "reply",
+        "forward",
+        "send_file",
+        "edit",
+        "delete",
+        "bulk_delete",
+        "crosspost",
+        "pin",
+        "unpin",
+        "add_reaction",
+        "remove_own_reaction",
+        "remove_user_reaction",
+        "clear_reactions",
+        "clear_emoji_reactions",
+        "create_poll",
+        "end_poll"
+      ],
+      "schemaJsonBytes": 5124,
+      "schemaSha256": "76c7d243af8780a488e48740f37f1b4a38fe599e38c16e79c516469cc74a3070",
+      "annotations": {
+        "title": "Send and manage messages",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "discord_moderation",
+      "description": "Moderate members of an allowlisted server: timeouts with a set duration, nickname edits, kick, ban, unban, bulk ban, inactivity prune, raid incident actions and voice/stage controls (move, disconnect, server mute/deaf, stage suppress). Use discord_server (get_member, list_bans, get_prune_count) to inspect first and discord_roles for role changes. Writes default to dryRun=true and only return the planned request. If the preview contains expectedConfirmation, repeat the identical call with dryRun=false and confirm set to that one-time string (it expires after a few minutes). DISCORD_MODE=read-only rejects every write; privileged changes need DISCORD_MODE=full, and destructive ones also need DISCORD_ENABLE_DESTRUCTIVE=true. Timeouts are privileged; kick, ban, unban, bulk ban, prune and disconnect are destructive and bounded by DISCORD_MAX_BULK_ACTIONS. Returns the dry-run preview or Discord's response.",
+      "actions": [
+        "modify_member",
+        "kick",
+        "ban",
+        "unban",
+        "bulk_ban",
+        "begin_prune",
+        "modify_incident_actions",
+        "get_voice_state",
+        "move_voice",
+        "disconnect_voice",
+        "set_server_mute",
+        "set_server_deaf",
+        "timeout_member",
+        "remove_timeout",
+        "get_bot_voice_state",
+        "set_stage_voice_state"
+      ],
+      "schemaJsonBytes": 6220,
+      "schemaSha256": "7fdf8f0c95b8b1bae535dfb55be2d0718d068d84070a046bae7f8b9d3071eb4d",
+      "annotations": {
+        "title": "Moderate members",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "discord_raw_request",
+      "description": "Last-resort escape hatch for a Discord REST endpoint that no grouped action covers yet; check discord_server (search_capabilities) first. The route is canonicalized and must stay inside the allowlisted guild, its verified channels, its webhooks, invites, stage instances or this bot's guild commands; channel IDs inside the body are verified too. GET runs immediately; every other method is treated as destructive and follows this flow: Writes default to dryRun=true and only return the planned request. If the preview contains expectedConfirmation, repeat the identical call with dryRun=false and confirm set to that one-time string (it expires after a few minutes). DISCORD_MODE=read-only rejects every write; privileged changes need DISCORD_MODE=full, and destructive ones also need DISCORD_ENABLE_DESTRUCTIVE=true. Returns Discord's raw JSON.",
+      "actions": [
+        "discord_raw_request"
+      ],
+      "schemaJsonBytes": 1213,
+      "schemaSha256": "54cc495b83b517f15ae8bf271b06e0da8bcc0067ba40900ff7d10ea12c1fd766",
+      "annotations": {
+        "title": "Raw guild-scoped REST request",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "discord_roles",
+      "description": "Create, edit, delete and reorder roles and give or take away roles on one member, one at a time or several in one call. Role hierarchy still applies: the bot can only manage roles below its highest role. Use discord_server (list_roles, get_role) to read roles and discord_server (list_permission_names) for permission names. Writes default to dryRun=true and only return the planned request. If the preview contains expectedConfirmation, repeat the identical call with dryRun=false and confirm set to that one-time string (it expires after a few minutes). DISCORD_MODE=read-only rejects every write; privileged changes need DISCORD_MODE=full, and destructive ones also need DISCORD_ENABLE_DESTRUCTIVE=true. Changing permissions or member roles is privileged; deleting a role is destructive. Returns the dry-run preview or Discord's role object.",
+      "actions": [
+        "upsert",
+        "delete",
+        "reorder",
+        "update_member_roles",
+        "add_member_role",
+        "remove_member_role"
+      ],
+      "schemaJsonBytes": 2638,
+      "schemaSha256": "fb2127cfeb789d8d83523955d38a4f2b334f6e6701b523b826c1e07fc669a0dc",
+      "annotations": {
+        "title": "Manage roles",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "discord_server",
+      "description": "Read-only overview of an allowlisted Discord server: runtime health, guild settings, channel/role/member directory, bans, audit log, integrations, prune counts, a full snapshot for backups, user profiles, the servers the bot is in and gateway limits. Use it first to discover IDs before calling a write tool, and use `search_capabilities` to search every grouped action without a network request. For message content use discord_message_history; for AutoMod, onboarding or welcome-screen reads use discord_community. Never changes anything; returns Discord's JSON for the requested object or list.",
+      "actions": [
+        "get_health",
+        "check_release_readiness",
+        "search_capabilities",
+        "list_permission_names",
+        "get_guild",
+        "get_preview",
+        "export_snapshot",
+        "get_audit_log",
+        "list_channels",
+        "find_channels",
+        "list_roles",
+        "get_role",
+        "get_role_member_counts",
+        "get_member",
+        "list_members",
+        "search_members",
+        "list_bans",
+        "get_ban",
+        "get_prune_count",
+        "list_voice_regions",
+        "list_integrations",
+        "get_vanity_url",
+        "get_user",
+        "list_bot_guilds",
+        "get_gateway_info"
+      ],
+      "schemaJsonBytes": 5518,
+      "schemaSha256": "9adef1057a48ce0285f540c02c2cd782c97054015fafc077958ac5af282aacf1",
+      "annotations": {
+        "title": "Inspect server",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "discord_threads",
+      "description": "List, create, edit, archive and delete threads and forum posts, and manage thread membership. Use forumId or channelId for the parent channel and threadId for the thread itself. For ordinary channels use discord_channels; for messages inside a thread use discord_messages with the thread ID as channelId. Writes default to dryRun=true and only return the planned request. If the preview contains expectedConfirmation, repeat the identical call with dryRun=false and confirm set to that one-time string (it expires after a few minutes). DISCORD_MODE=read-only rejects every write; privileged changes need DISCORD_MODE=full, and destructive ones also need DISCORD_ENABLE_DESTRUCTIVE=true. Returns the dry-run preview, a thread object or a list with has_more for archives.",
       "actions": [
         "list_active",
         "list_archived",
@@ -226,448 +421,15 @@
         "add_member",
         "remove_member"
       ],
-      "schemaJsonBytes": 924,
-      "schemaSha256": "b888fea03812369fd23a76ffc1d8e57214ea1e535a55518e2d8620bc780933de",
-      "annotations": {}
-    },
-    {
-      "name": "discord_get_guild",
-      "description": "Read a guild and its approximate member/presence counts.",
-      "actions": [
-        "discord_get_guild"
-      ],
-      "schemaJsonBytes": 160,
-      "schemaSha256": "d9faa3c15b5f0188df2a8ae3e76a61a3f587f71d95575fd0018e34cb994e17e7",
+      "schemaJsonBytes": 3322,
+      "schemaSha256": "fe4ecd14e916c58a3a2f87bbd701f5dbc3cd41a5d3e5012b9a4d66dcd16acfe8",
       "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
+        "title": "Manage threads and forum posts",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
         "openWorldHint": true
       }
-    },
-    {
-      "name": "discord_guild_operations",
-      "description": "Inspect extended guild state and run guarded administration operations such as pruning, incident actions, integrations, and bulk bans.",
-      "actions": [
-        "get_preview",
-        "get_role",
-        "get_role_member_counts",
-        "get_prune_count",
-        "begin_prune",
-        "list_voice_regions",
-        "list_integrations",
-        "delete_integration",
-        "get_vanity_url",
-        "bulk_ban",
-        "modify_incident_actions"
-      ],
-      "schemaJsonBytes": 1802,
-      "schemaSha256": "f55b0cb5672225fcedc9a7549e4b12bf2167ffa75885293b73a84c2f2cac1903",
-      "annotations": {}
-    },
-    {
-      "name": "discord_guild_template",
-      "description": "List, inspect, create, sync, edit, or delete guild templates without creating a new guild.",
-      "actions": [
-        "list",
-        "get",
-        "create",
-        "sync",
-        "modify",
-        "delete"
-      ],
-      "schemaJsonBytes": 556,
-      "schemaSha256": "5ca8accaf2202a96d52daca16be12e7e5a95b925e65036786af40e77e4e8b355",
-      "annotations": {}
-    },
-    {
-      "name": "discord_health",
-      "description": "Validate the active bot runtime or audit the authenticated application's public-release readiness without exposing secrets or owner data.",
-      "actions": [
-        "runtime",
-        "release_readiness"
-      ],
-      "schemaJsonBytes": 223,
-      "schemaSha256": "db8baeed13371a673f1b7ac741f3f280054fe8514ae71a014def1dc3289e7800",
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
-      }
-    },
-    {
-      "name": "discord_invite",
-      "description": "List, inspect, create, or delete guild invites with scoped channel verification.",
-      "actions": [
-        "list_channel",
-        "list_guild",
-        "get",
-        "create",
-        "delete"
-      ],
-      "schemaJsonBytes": 570,
-      "schemaSha256": "a8e0fd3720a8bde198edddb8fcb97e57167366950a361d5f1763b3ef2696527b",
-      "annotations": {}
-    },
-    {
-      "name": "discord_known_permissions",
-      "description": "List permission names accepted by blueprint and overwrite tools.",
-      "actions": [
-        "discord_known_permissions"
-      ],
-      "schemaJsonBytes": 85,
-      "schemaSha256": "55afd3d22cd35ef3b5e3dc2e2651ad10a586f230804ece94dcd65ac7867639fb",
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "discord_list_messages",
-      "description": "Read recent messages from a channel in an allowed guild.",
-      "actions": [
-        "discord_list_messages"
-      ],
-      "schemaJsonBytes": 396,
-      "schemaSha256": "e8685eabec5c618aa59f649361c8a9ac6d61a917e24058c35c50e1ea597fe4ff",
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
-      }
-    },
-    {
-      "name": "discord_member_roles",
-      "description": "Add and remove multiple roles from a guild member. Role assignment is privileged and requires the one-time confirmation returned by dry-run.",
-      "actions": [
-        "discord_member_roles"
-      ],
-      "schemaJsonBytes": 526,
-      "schemaSha256": "2fc16a8a81aeae8b70c7d548c1b314ccb35ac5dff199b2ef7dab238c0c2ba50a",
-      "annotations": {}
-    },
-    {
-      "name": "discord_members",
-      "description": "Get one member or list members. Bulk listing may require the Guild Members privileged intent.",
-      "actions": [
-        "discord_members"
-      ],
-      "schemaJsonBytes": 331,
-      "schemaSha256": "3338e19e94e91e7122e21beaf103dc3680b43663577c1e2dc0fc73510d4ad96f",
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
-      }
-    },
-    {
-      "name": "discord_membership_screening",
-      "description": "Read or replace the Membership Screening rules shown on Discord's Access page. Updates use Discord's unstable endpoint and require full mode plus the one-time confirmation returned by dry-run.",
-      "actions": [
-        "get",
-        "update"
-      ],
-      "schemaJsonBytes": 695,
-      "schemaSha256": "86275bf5f384cac0237c40e5cd04ae622d0568ddf0647da3ad3d8b3bd3fbf3a4",
-      "annotations": {}
-    },
-    {
-      "name": "discord_message",
-      "description": "Inspect, send, edit, delete, bulk delete, crosspost, list pins, pin, or unpin messages in an allowed guild channel.",
-      "actions": [
-        "get",
-        "send",
-        "edit",
-        "delete",
-        "bulk_delete",
-        "crosspost",
-        "list_pins",
-        "pin",
-        "unpin"
-      ],
-      "schemaJsonBytes": 869,
-      "schemaSha256": "188718321cc119d6a3433780a530cde0d275d2b143c9c2e7e0fb89cbe1a30210",
-      "annotations": {}
-    },
-    {
-      "name": "discord_message_search",
-      "description": "Search indexed messages in an allowed guild. Requires the privileged Message Content intent.",
-      "actions": [
-        "discord_message_search"
-      ],
-      "schemaJsonBytes": 1408,
-      "schemaSha256": "17c76a99d134605050074ab218590fe5ef5e1cb3d374cf5fdbaa63260fdd0ccb",
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
-      }
-    },
-    {
-      "name": "discord_moderate_member",
-      "description": "Modify, timeout, kick, ban, or unban a guild member. Removal actions require exact confirmation.",
-      "actions": [
-        "modify",
-        "kick",
-        "ban",
-        "unban"
-      ],
-      "schemaJsonBytes": 591,
-      "schemaSha256": "a69655b6b31d7b148ff0f99f60a1e51a54362615748504227b6bd326945d2f18",
-      "annotations": {}
-    },
-    {
-      "name": "discord_modify_guild",
-      "description": "Modify guild-level settings. This is privileged and requires full mode plus the exact payload-bound confirmation returned by dry-run.",
-      "actions": [
-        "discord_modify_guild"
-      ],
-      "schemaJsonBytes": 366,
-      "schemaSha256": "689940f467e3e539235639a5fd097f9a5921aac47efe2b4063d3131e90bc018f",
-      "annotations": {}
-    },
-    {
-      "name": "discord_onboarding",
-      "description": "Get or replace guild onboarding configuration. Replacement is privileged and requires the one-time confirmation returned by dry-run.",
-      "actions": [
-        "get",
-        "update"
-      ],
-      "schemaJsonBytes": 432,
-      "schemaSha256": "cfae45fee965c07e8fc5c7ed5f5a38acbd0b08c97e33d0d0258d7c6a1a2cba26",
-      "annotations": {}
-    },
-    {
-      "name": "discord_permission_overwrite",
-      "description": "List, upsert, or delete a channel permission overwrite using named permissions. Upserts require full mode and a payload-bound dry-run confirmation; deletes retain destructive gating.",
-      "actions": [
-        "list",
-        "upsert",
-        "delete"
-      ],
-      "schemaJsonBytes": 648,
-      "schemaSha256": "9339bfd4e82d48c897de3a48a12f7411b3c586200bc71832f7b5c14c5a1ed0ae",
-      "annotations": {}
-    },
-    {
-      "name": "discord_plan_blueprint",
-      "description": "Compare a version-1 server blueprint with the live guild and return a non-destructive action plan.",
-      "actions": [
-        "discord_plan_blueprint"
-      ],
-      "schemaJsonBytes": 4090,
-      "schemaSha256": "242ce546ad69fe240f4af5b09ac59a7186e8346766f49422fb633e04e68dd83f",
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
-      }
-    },
-    {
-      "name": "discord_poll",
-      "description": "Create a poll, list voters for one answer, or end a bot-authored poll early.",
-      "actions": [
-        "create",
-        "list_voters",
-        "end"
-      ],
-      "schemaJsonBytes": 954,
-      "schemaSha256": "1c23efcc66648f20264e6cb8ade4f21a5aff7d0774a86b36346c7ea004e2d1e5",
-      "annotations": {}
-    },
-    {
-      "name": "discord_raw_guild_request",
-      "description": "Advanced escape hatch for Discord REST endpoints not covered above. Routes are restricted to the allowed guild, verified channels, webhooks, invites, stage instances, and this bot's guild commands.",
-      "actions": [
-        "discord_raw_guild_request"
-      ],
-      "schemaJsonBytes": 504,
-      "schemaSha256": "eb1737bd9b3a9ff13ca7e6b973c9b80695a4226690a7a2c237524adc15799ef3",
-      "annotations": {}
-    },
-    {
-      "name": "discord_reaction",
-      "description": "Add, inspect, or remove reactions on a guild message, including guarded moderation cleanup.",
-      "actions": [
-        "add",
-        "remove_own",
-        "remove_user",
-        "list_users",
-        "clear_all",
-        "clear_emoji"
-      ],
-      "schemaJsonBytes": 778,
-      "schemaSha256": "3ef92b3ac62c7b1b98a67f4a8b021d4d623b197dc02a29a9efb962cb9361cd59",
-      "annotations": {}
-    },
-    {
-      "name": "discord_reorder_channels",
-      "description": "Bulk reorder channels and optionally move them between categories.",
-      "actions": [
-        "discord_reorder_channels"
-      ],
-      "schemaJsonBytes": 612,
-      "schemaSha256": "2eae7505cda484b7a3ec5a8c1e4a8bc4a40ef11ddfb0dd4ff42ee643cf9104f4",
-      "annotations": {}
-    },
-    {
-      "name": "discord_reorder_roles",
-      "description": "Bulk reorder roles below the bot's highest role.",
-      "actions": [
-        "discord_reorder_roles"
-      ],
-      "schemaJsonBytes": 502,
-      "schemaSha256": "823781a49f680d5111cb40049fdd4c1620ccfdec00b8bfc3382d7b7463cba498",
-      "annotations": {}
-    },
-    {
-      "name": "discord_scheduled_event",
-      "description": "List and manage guild scheduled events, including subscriber lookup.",
-      "actions": [
-        "list",
-        "get",
-        "create",
-        "modify",
-        "delete",
-        "list_users"
-      ],
-      "schemaJsonBytes": 730,
-      "schemaSha256": "e064c408dc7cabab4801e1f54016f1e6b5c297a94af6f0b79696fad104db2ed2",
-      "annotations": {}
-    },
-    {
-      "name": "discord_set_channel_permission",
-      "description": "Create or replace a role/member permission overwrite. Requires full mode and the exact payload-bound confirmation returned by dry-run.",
-      "actions": [
-        "discord_set_channel_permission"
-      ],
-      "schemaJsonBytes": 602,
-      "schemaSha256": "907ac63a2e1515819883134b88fc71707424d6b1a779d18c833da43147bdc7a8",
-      "annotations": {}
-    },
-    {
-      "name": "discord_soundboard",
-      "description": "List, create, edit, delete, or play Discord soundboard sounds with file-size validation.",
-      "actions": [
-        "list_default",
-        "list_guild",
-        "get",
-        "create",
-        "modify",
-        "delete",
-        "send"
-      ],
-      "schemaJsonBytes": 894,
-      "schemaSha256": "e67c8e21b342746f1cba765b34ef6dc650d0fe127fc94271ba655c60f3954c0e",
-      "annotations": {}
-    },
-    {
-      "name": "discord_stage_instance",
-      "description": "Read, start, update, or end the live Stage instance associated with an allowed guild channel.",
-      "actions": [
-        "get",
-        "create",
-        "modify",
-        "delete"
-      ],
-      "schemaJsonBytes": 623,
-      "schemaSha256": "0e5d19eb51d5135047567cef446c4f8cbbc6f9bf3cd28d7874903b84a0a3c135",
-      "annotations": {}
-    },
-    {
-      "name": "discord_sticker",
-      "description": "List, inspect, create, edit, or delete guild stickers, including validated multipart uploads.",
-      "actions": [
-        "list",
-        "get",
-        "create",
-        "modify",
-        "delete"
-      ],
-      "schemaJsonBytes": 650,
-      "schemaSha256": "2cb40bf75426463ab2677b651bde06980e123123fda5d1ff8c3162687c2c3060",
-      "annotations": {}
-    },
-    {
-      "name": "discord_upsert_channel",
-      "description": "Create or modify any guild channel type. Bodies containing permission_overwrites are privileged and require full mode plus the dry-run confirmation.",
-      "actions": [
-        "discord_upsert_channel"
-      ],
-      "schemaJsonBytes": 421,
-      "schemaSha256": "3c9d9bbbdb4a92f60c63086345e2b2245d0fc77ccb694d921b892d078503e5aa",
-      "annotations": {}
-    },
-    {
-      "name": "discord_upsert_role",
-      "description": "Create or modify a guild role. Changing permissions is privileged and requires full mode plus the dry-run confirmation; role hierarchy still applies.",
-      "actions": [
-        "discord_upsert_role"
-      ],
-      "schemaJsonBytes": 418,
-      "schemaSha256": "ec76cbc708dc57880f615a633b3d569536f95a7615bbc8bbb58b1de1b7b2012b",
-      "annotations": {}
-    },
-    {
-      "name": "discord_voice_member",
-      "description": "Inspect or change a guild member's voice placement, server mute, or server deaf state.",
-      "actions": [
-        "get",
-        "move",
-        "disconnect",
-        "set_mute",
-        "set_deaf"
-      ],
-      "schemaJsonBytes": 518,
-      "schemaSha256": "8e0f757e933956174212753fa5fa72a8f5be25f1497be815dc0642151b5afd8d",
-      "annotations": {}
-    },
-    {
-      "name": "discord_webhook",
-      "description": "Manage guild-owned webhooks and execute one without returning its token or URL. Lifecycle changes are privileged; deletion retains destructive gating.",
-      "actions": [
-        "list_channel",
-        "list_guild",
-        "get",
-        "create",
-        "modify",
-        "delete",
-        "execute"
-      ],
-      "schemaJsonBytes": 696,
-      "schemaSha256": "1f220568770e1635dbd4474f498911f5ccb09334e8c1224dcd592f7a1029cb10",
-      "annotations": {}
-    },
-    {
-      "name": "discord_welcome_screen",
-      "description": "Get or modify the Community welcome screen.",
-      "actions": [
-        "get",
-        "update"
-      ],
-      "schemaJsonBytes": 404,
-      "schemaSha256": "97b9331f49b373dd1b31747e539bcc5a6ed8a1cf8498711ad531c2fec04f46df",
-      "annotations": {}
-    },
-    {
-      "name": "discord_widget",
-      "description": "Read or modify the public guild widget and return a widget image URL without downloading binary data.",
-      "actions": [
-        "get_settings",
-        "get_widget",
-        "modify_settings",
-        "image_url"
-      ],
-      "schemaJsonBytes": 564,
-      "schemaSha256": "c6b52df46142ba6003f492c30cdcc6c8e4e223f9927fd0e115ac17351815f475",
-      "annotations": {}
     }
   ]
 }

@@ -41,7 +41,8 @@ const EnvironmentSchema = z.object({
   DISCORD_REQUEST_RETRIES: z.coerce.number().int().min(0).max(5).default(3),
   DISCORD_MAX_BULK_ACTIONS: z.coerce.number().int().min(1).max(1000).default(100),
   DISCORD_STATE_FILE: z.string().default(".data/state.json"),
-  DISCORD_AUDIT_REASON_PREFIX: z.string().min(1).max(200).default("TheeDiscordMCP")
+  DISCORD_AUDIT_REASON_PREFIX: z.string().min(1).max(200).default("TheeDiscordMCP"),
+  DISCORD_LEGACY_TOOLS: z.string().default("false")
 });
 
 export interface AppConfig {
@@ -56,6 +57,8 @@ export interface AppConfig {
   maxBulkActions: number;
   stateFile: string;
   auditReasonPrefix: string;
+  /** Also publish the 49 pre-0.2.0 tool names next to the grouped tools. */
+  legacyTools?: boolean;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -92,7 +95,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     requestRetries: parsed.data.DISCORD_REQUEST_RETRIES,
     maxBulkActions: parsed.data.DISCORD_MAX_BULK_ACTIONS,
     stateFile: resolveStateFile(parsed.data.DISCORD_STATE_FILE),
-    auditReasonPrefix: parsed.data.DISCORD_AUDIT_REASON_PREFIX
+    auditReasonPrefix: parsed.data.DISCORD_AUDIT_REASON_PREFIX,
+    legacyTools: parsed.data.DISCORD_LEGACY_TOOLS.toLowerCase() === "true"
   };
 }
 
@@ -107,6 +111,7 @@ export function redactConfig(config: AppConfig) {
     requestRetries: config.requestRetries ?? 3,
     maxBulkActions: config.maxBulkActions,
     stateFile: config.stateFile,
-    auditReasonPrefix: config.auditReasonPrefix
+    auditReasonPrefix: config.auditReasonPrefix,
+    legacyTools: config.legacyTools ?? false
   };
 }

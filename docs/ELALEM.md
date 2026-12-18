@@ -42,7 +42,7 @@ The server-side rules should cover:
 - Discord's Terms of Service and Community Guidelines apply.
 - Staff may remove harmful content or restrict access when needed to protect the community.
 
-A live API read on 2026-08-23 confirmed that all eight Access-page rules are present. Thee Discord MCP can read and replace those rules with `discord_membership_screening`.
+A live API read on 2026-08-23 confirmed that all eight Access-page rules are present. Thee Discord MCP can read and replace those rules with `discord_community` (`get_membership_screening` / `update_membership_screening`).
 
 Discord marks the Membership Screening API as unstable and has removed the edit contract from its public documentation. The currently installed Discord API v10 types still define GET and PATCH, and live GET access is verified. For that reason, updates default to dry-run and require `full` mode, destructive opt-in, and the one-time payload-bound confirmation returned by the matching dry-run. Always verify the result in Discord's Access screen.
 
@@ -77,7 +77,7 @@ All writes are protected by the configured safety mode. Privileged and destructi
 - **Private messages:** one-to-one DM tools are available only for recipients explicitly listed in `DISCORD_ALLOWED_USER_IDS`. The list is empty by default; group DMs and arbitrary recipient discovery remain unavailable.
 - **Webhook credentials:** webhook tokens are never returned in tool results. Execution requires the caller to supply the token for that call; it is not stored by the MCP.
 - **Legacy guide webhooks:** nine guide webhooks were still present in the live guild on 2026-08-23. They must be deliberately revoked after confirming their messages no longer depend on them; deletion is not implied by documentation cleanup.
-- **Operator/runtime separation:** `discord_health` with `action: "release_readiness"` can audit public-install settings, legal URLs, scopes, commands, visible intent flags, and guild permissions for the application authenticated by the active token. The management token belongs to Thee Discord MCP, not the ELALEM product application, so ELALEM itself must be checked using its own application token and Developer Portal account.
+- **Operator/runtime separation:** `discord_server` with `action: "check_release_readiness"` can audit public-install settings, legal URLs, scopes, commands, visible intent flags, and guild permissions for the application authenticated by the active token. The management token belongs to Thee Discord MCP, not the ELALEM product application, so ELALEM itself must be checked using its own application token and Developer Portal account.
 - **Discord hierarchy:** the operator cannot manage roles or members at or above its highest role, regardless of requested permissions.
 - **Transport:** the public server currently uses local stdio. A remote HTTP deployment would need authentication, per-client authorization, rate limiting, and secret storage before it is safe to expose.
 - **Human verification:** Discord UI changes, onboarding flow order, mobile rendering, role colors, and voice-category visibility should still receive a final member-view check.
@@ -91,8 +91,8 @@ All writes are protected by the configured safety mode. Privileged and destructi
 5. Use `full` mode only for one reviewed high-impact action, then turn it off.
 6. Re-export the server and verify channel order, permissions, pins, forum tags, and role hierarchy.
 7. Test the onboarding flow with a non-staff account.
-8. Read Server Rules with `discord_membership_screening`, preview any update, then confirm the final text in Discord's Access screen.
+8. Read Server Rules with `discord_community` (`get_membership_screening` / `update_membership_screening`), preview any update, then confirm the final text in Discord's Access screen.
 9. Run the three ELALEM owner setup commands, then verify with a normal member that ordinary messages in `#emsali-chat` receive a reply and commands are contained in `#command-chat`.
-10. Run `discord_health` with `action: "release_readiness"` under the ELALEM product application token, then verify its public installation, legal links, command registration, and required privileged intents in its own Developer Portal account.
+10. Run `discord_server` with `action: "check_release_readiness"` under the ELALEM product application token, then verify its public installation, legal links, command registration, and required privileged intents in its own Developer Portal account.
 11. Review Server Profile Traits manually because Discord does not permit bot-token access to that setting.
 12. Decide whether to revoke the nine legacy guide webhooks; do not leave known credentials active by accident.

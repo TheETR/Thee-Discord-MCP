@@ -17,7 +17,7 @@ async function main() {
 
   const server = new McpServer({
     name: "thee-discord-mcp",
-    version: "0.1.0"
+    version: "0.2.0"
   });
 
   registerTools({ server, client, config, store });

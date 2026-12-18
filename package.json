@@ -1,6 +1,6 @@
 {
   "name": "thee-discord-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A safety-gated MCP server for managing Discord guilds through the official REST API.",
   "type": "module",
   "license": "MIT",
@@ -52,16 +52,16 @@
   },
   "dependencies": {
     "@discordjs/rest": "^2.6.3",
-    "@modelcontextprotocol/sdk": "^1.30.0",
-    "discord-api-types": "^0.38.53",
-    "dotenv": "^17.2.3",
-    "zod": "^4.4.3"
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "discord-api-types": "^0.38.64",
+    "dotenv": "^18.0.10",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^26.2.0",
-    "tsx": "^4.23.12",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
     "typescript": "^7.0.2",
-    "vitest": "^4.1.11"
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@11.10.0"
 }

@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 
-import { capabilityFamilies } from "./advanced-tools.js";
+import { capabilityFamilies, groupedInventory } from "./tool-groups.js";
 
 function jsonResource(uri: URL, value: unknown) {
   return {
@@ -22,8 +22,8 @@ export function registerResources(server: McpServer) {
       mimeType: "application/json"
     },
     async (uri) => jsonResource(uri, {
-      inventory: { mcpTools: 49, schemaDeclaredOperations: 168 },
-      grouping: "Related Discord operations share an action-based MCP tool.",
+      inventory: groupedInventory(),
+      grouping: "Each family is one MCP tool; call it with action set to the part after the dot.",
       families: capabilityFamilies
     })
   );
@@ -63,8 +63,8 @@ export function registerResources(server: McpServer) {
     },
     async (uri) => jsonResource(uri, {
       automatedTool: {
-        name: "discord_health",
-        arguments: { action: "release_readiness", guildId: "<allowlisted guild ID>" }
+        name: "discord_server",
+        arguments: { action: "check_release_readiness", guildId: "<allowlisted guild ID>" }
       },
       automatedChecks: [
         "current token/application identity",

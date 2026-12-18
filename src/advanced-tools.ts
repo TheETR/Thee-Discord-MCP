@@ -5,6 +5,7 @@ import { changeDigest } from "./confirmation.js";
 import type { DiscordClient } from "./discord.js";
 import { permissionBits } from "./permissions.js";
 import { jsonResult } from "./results.js";
+import { capabilityFamilies, groupedInventory } from "./tool-groups.js";
 
 const Snowflake = z.string().regex(/^\d{17,20}$/);
 const JsonObject = z.record(z.string(), z.unknown());
@@ -98,29 +99,7 @@ export function membershipScreeningBody(input: {
   return body;
 }
 
-export const capabilityFamilies = {
-  system: ["discord_health.runtime", "discord_health.release_readiness", "discord_capabilities", "discord_known_permissions"],
-  snapshots: ["discord_export_snapshot", "discord_plan_blueprint", "discord_apply_blueprint", "discord_raw_guild_request"],
-  directory: ["discord_directory.list_channels", "discord_directory.find_channels", "discord_directory.list_roles", "discord_directory.search_members", "discord_directory.list_bans", "discord_directory.get_ban"],
-  channels: ["discord_upsert_channel", "discord_reorder_channels", "discord_delete_channel", "discord_permission_overwrite", "discord_channel_operations"],
-  roles: ["discord_upsert_role", "discord_reorder_roles", "discord_delete_role", "discord_member_roles"],
-  messages: ["discord_list_messages", "discord_message.get", "discord_message.send", "discord_message.edit", "discord_message.delete", "discord_message.crosspost", "discord_message.list_pins", "discord_message.pin", "discord_message.unpin", "discord_message.bulk_delete", "discord_message_search"],
-  members: ["discord_members", "discord_moderate_member", "discord_voice_member"],
-  reactions: ["discord_reaction.add", "discord_reaction.remove_own", "discord_reaction.remove_user", "discord_reaction.list_users", "discord_reaction.clear_all", "discord_reaction.clear_emoji"],
-  webhooks: ["discord_webhook.list_channel", "discord_webhook.list_guild", "discord_webhook.get", "discord_webhook.create", "discord_webhook.modify", "discord_webhook.delete", "discord_webhook.execute"],
-  invites: ["discord_invite.list_channel", "discord_invite.list_guild", "discord_invite.get", "discord_invite.create", "discord_invite.delete"],
-  scheduled_events: ["discord_scheduled_event.list", "discord_scheduled_event.get", "discord_scheduled_event.create", "discord_scheduled_event.modify", "discord_scheduled_event.delete", "discord_scheduled_event.list_users"],
-  forum_threads: ["discord_forum_thread.list_active", "discord_forum_thread.list_archived", "discord_forum_thread.list_archived_private", "discord_forum_thread.list_joined_private", "discord_forum_thread.create", "discord_forum_thread.create_from_message", "discord_forum_thread.modify", "discord_forum_thread.delete", "discord_forum_thread.get_member", "discord_forum_thread.list_members", "discord_forum_thread.join", "discord_forum_thread.leave", "discord_forum_thread.add_member", "discord_forum_thread.remove_member"],
-  community_configuration: ["discord_membership_screening", "discord_automod", "discord_onboarding", "discord_welcome_screen", "discord_audit_log"],
-  voice: ["discord_voice_member", "discord_stage_instance", "discord_soundboard.send", "discord_channel_operations.set_voice_status"],
-  expressions: ["discord_emoji", "discord_sticker", "discord_soundboard", "discord_application_assets"],
-  polls: ["discord_poll.create", "discord_poll.list_voters", "discord_poll.end"],
-  guild_templates: ["discord_guild_template.list", "discord_guild_template.get", "discord_guild_template.create", "discord_guild_template.sync", "discord_guild_template.modify", "discord_guild_template.delete"],
-  application_commands: ["discord_application_command.list", "discord_application_command.get", "discord_application_command.upsert", "discord_application_command.modify", "discord_application_command.delete", "discord_application_command.bulk_overwrite"],
-  application_profile: ["discord_current_bot_profile", "discord_current_application", "discord_application_assets"],
-  guild_configuration: ["discord_get_guild", "discord_modify_guild", "discord_widget", "discord_guild_operations"],
-  direct_messages: ["discord_dm.open", "discord_dm.list", "discord_dm.get", "discord_dm.send", "discord_dm.edit", "discord_dm.delete"]
-} as const;
+export { capabilityFamilies };
 
 export function searchCapabilityFamilies(query?: string, family?: string) {
   const entries = Object.entries(capabilityFamilies);
@@ -153,9 +132,8 @@ export function registerAdvancedTools(args: { server: McpServer; client: Discord
     async ({ query, family }) => jsonResult({
       transport: "stdio",
       inventory: {
-        mcpTools: 49,
-        schemaDeclaredOperations: 168,
-        grouping: "Related operations share an action-based MCP tool instead of becoming separate tools."
+        ...groupedInventory(),
+        grouping: "Each family is one MCP tool; call it with action set to the part after the dot."
       },
       safety: ["guild allowlist", "ordinary/privileged/destructive write risk levels", "read-only/safe-write/full modes", "dry-run by default", "one-time expiring payload-bound confirmations", "bulk limits", "audit reasons"],
       platformLimits: {
@@ -163,7 +141,7 @@ export function registerAdvancedTools(args: { server: McpServer; client: Discord
       },
       filters: { query: query ?? null, family: family ?? null },
       families: searchCapabilityFamilies(query, family),
-      note: "The raw guild request remains available for allowlist-scoped Discord REST endpoints not yet named."
+      note: "discord_raw_request remains available for allowlist-scoped Discord REST endpoints not yet named."
     })
   );
 

@@ -3,12 +3,17 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const { LEGACY_TOOL_NAMES, TOOL_GROUPS, groupedInventory } = await import(pathToFileURL(resolve(process.cwd(), "dist", "tool-groups.js")).href);
+const expected = groupedInventory();
 
 const inheritedEnvironment = Object.fromEntries(
   Object.entries(process.env).filter((entry) => entry[1] !== undefined)
 );
 
-const transport = new StdioClientTransport({
+function createTransport(extraEnv = {}) {
+  return new StdioClientTransport({
   command: process.execPath,
   args: ["dist/index.js"],
   cwd: process.cwd(),
@@ -16,48 +21,29 @@ const transport = new StdioClientTransport({
     ...inheritedEnvironment,
     DISCORD_BOT_TOKEN: "smoke-test-token-not-used-for-network",
     DISCORD_ALLOWED_GUILD_IDS: "123456789012345678",
-    DISCORD_MODE: "read-only"
+    DISCORD_MODE: "read-only",
+    DISCORD_LEGACY_TOOLS: "false",
+    ...extraEnv
   },
   stderr: "pipe"
-});
+  });
+}
 
+const transport = createTransport();
 const client = new Client({ name: "thee-discord-mcp-smoke", version: "1.0.0" });
 
 try {
   await client.connect(transport);
   const { tools } = await client.listTools();
   const { resources } = await client.listResources();
-  if (tools.length !== 49) {
-    throw new Error(`Expected 49 MCP tools, received ${tools.length}.`);
+  if (tools.length !== expected.mcpTools) {
+    throw new Error(`Expected ${expected.mcpTools} MCP tools, received ${tools.length}.`);
   }
-  const requiredAdvancedTools = [
-    "discord_capabilities",
-    "discord_directory",
-    "discord_reaction",
-    "discord_webhook",
-    "discord_invite",
-    "discord_scheduled_event",
-    "discord_forum_thread",
-    "discord_voice_member",
-    "discord_permission_overwrite",
-    "discord_membership_screening",
-    "discord_stage_instance",
-    "discord_soundboard",
-    "discord_sticker",
-    "discord_poll",
-    "discord_message_search",
-    "discord_guild_template",
-    "discord_application_command",
-    "discord_widget",
-    "discord_guild_operations",
-    "discord_channel_operations",
-    "discord_dm",
-    "discord_application_assets"
-  ];
+  const requiredTools = TOOL_GROUPS.map((group) => group.name);
   const availableNames = new Set(tools.map((tool) => tool.name));
-  const missing = requiredAdvancedTools.filter((name) => !availableNames.has(name));
+  const missing = requiredTools.filter((name) => !availableNames.has(name));
   if (missing.length > 0) {
-    throw new Error(`Missing advanced MCP tools: ${missing.join(", ")}`);
+    throw new Error(`Missing grouped MCP tools: ${missing.join(", ")}`);
   }
   const requiredResources = ["discord://capabilities", "discord://safety", "discord://public-release"];
   const resourceUris = new Set(resources.map((resource) => resource.uri));
@@ -69,8 +55,18 @@ try {
     const actionSchema = tool.inputSchema?.properties?.action;
     return total + (Array.isArray(actionSchema?.enum) ? actionSchema.enum.length : 1);
   }, 0);
-  if (declaredOperations !== 168) {
-    throw new Error(`Expected 168 schema-declared operations, received ${declaredOperations}.`);
+  if (declaredOperations !== expected.schemaDeclaredOperations) {
+    throw new Error(`Expected ${expected.schemaDeclaredOperations} schema-declared operations, received ${declaredOperations}.`);
+  }
+  for (const tool of tools) {
+    if ((tool.description ?? "").length < 200) throw new Error(`${tool.name} needs a fuller description.`);
+    if (tool.annotations?.readOnlyHint === undefined || tool.annotations?.destructiveHint === undefined) {
+      throw new Error(`${tool.name} is missing readOnlyHint/destructiveHint annotations.`);
+    }
+    const undocumented = Object.entries(tool.inputSchema?.properties ?? {})
+      .filter(([, schema]) => typeof schema?.description !== "string" || schema.description.length === 0)
+      .map(([name]) => name);
+    if (undocumented.length > 0) throw new Error(`${tool.name} has undocumented parameters: ${undocumented.join(", ")}.`);
   }
   const normalizedTools = tools
     .map((tool) => {
@@ -109,4 +105,15 @@ try {
   console.log(`MCP handshake passed; ${tools.length} tools and ${declaredOperations} schema-declared operations discovered.`);
 } finally {
   await client.close();
+}
+
+const legacyClient = new Client({ name: "thee-discord-mcp-smoke-legacy", version: "1.0.0" });
+try {
+  await legacyClient.connect(createTransport({ DISCORD_LEGACY_TOOLS: "true" }));
+  const { tools } = await legacyClient.listTools();
+  const expectedLegacy = expected.mcpTools + LEGACY_TOOL_NAMES.length;
+  if (tools.length !== expectedLegacy) throw new Error(`Expected ${expectedLegacy} tools with DISCORD_LEGACY_TOOLS=true, received ${tools.length}.`);
+  console.log(`Legacy compatibility passed; ${LEGACY_TOOL_NAMES.length} pre-0.2.0 tools published on request.`);
+} finally {
+  await legacyClient.close();
 }

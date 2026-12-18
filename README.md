@@ -26,13 +26,35 @@ A safety-gated Discord administration MCP server built on Discord's official RES
 - AutoMod rules, onboarding, welcome screen, emojis, and audit-log reads
 - Idempotent JSON blueprints with a dry-run planner, snapshot-bound approvals, and restart-aware execution journals
 - Bot and application profile management, including avatar and banner data URIs
+- Bot nickname, Stage speaker requests, sticker packs and sticker lookup, command permission reads, SKUs, entitlements and subscriptions, Activity instances, and editing or deleting messages a webhook sent
+- Message replies, forwards and file uploads, single-role add/remove, member timeouts, user lookups and leaving a server
 - A tightly scoped raw REST escape hatch for new Discord endpoints and guild-owned resources
 
-There are **49 MCP tools exposing 168 schema-declared operations**. The operation count treats every top-level `action` choice as one operation and every single-purpose tool as one operation. Related work stays together: for example, one `discord_guild_operations` tool contains preview, role-count, prune, integration, vanity URL, bulk-ban, voice-region, and incident actions instead of publishing eleven separate executables. The smoke test calculates and locks both inventory totals so documentation drift fails validation.
+There are **15 MCP tools exposing 201 schema-declared operations**. Each tool covers one area of Discord and takes an `action` that selects the operation, so a client loads a small, well-described tool list instead of one tool per endpoint. Every action's fields are documented in the schema, including which actions need them, and an action rejects fields it does not use. The smoke test calculates and locks both inventory totals so documentation drift fails validation.
+
+| Tool | Access | Actions |
+|---|---|---|
+| `discord_server` | read-only | `get_health`, `check_release_readiness`, `search_capabilities`, `list_permission_names`, `get_guild`, `get_preview`, `export_snapshot`, `get_audit_log`, `list_channels`, `find_channels`, `list_roles`, `get_role`, `get_role_member_counts`, `get_member`, `list_members`, `search_members`, `list_bans`, `get_ban`, `get_prune_count`, `list_voice_regions`, `list_integrations`, `get_vanity_url`, `get_user`, `list_bot_guilds`, `get_gateway_info` |
+| `discord_message_history` | read-only | `list`, `get`, `list_pins`, `search`, `list_reaction_users`, `list_poll_voters` |
+| `discord_messages` | read/write, some destructive | `send`, `reply`, `forward`, `send_file`, `edit`, `delete`, `bulk_delete`, `crosspost`, `pin`, `unpin`, `add_reaction`, `remove_own_reaction`, `remove_user_reaction`, `clear_reactions`, `clear_emoji_reactions`, `create_poll`, `end_poll` |
+| `discord_channels` | read/write, some destructive | `get`, `upsert`, `delete`, `reorder`, `list_permissions`, `set_permission`, `delete_permission`, `follow_announcement`, `trigger_typing`, `set_voice_status`, `list_channel_invites`, `list_guild_invites`, `get_invite`, `create_invite`, `delete_invite` |
+| `discord_threads` | read/write, some destructive | `list_active`, `list_archived`, `list_archived_private`, `list_joined_private`, `create`, `create_from_message`, `modify`, `delete`, `get_member`, `list_members`, `join`, `leave`, `add_member`, `remove_member` |
+| `discord_roles` | read/write, some destructive | `upsert`, `delete`, `reorder`, `update_member_roles`, `add_member_role`, `remove_member_role` |
+| `discord_moderation` | read/write, some destructive | `modify_member`, `kick`, `ban`, `unban`, `bulk_ban`, `begin_prune`, `modify_incident_actions`, `get_voice_state`, `move_voice`, `disconnect_voice`, `set_server_mute`, `set_server_deaf`, `timeout_member`, `remove_timeout`, `get_bot_voice_state`, `set_stage_voice_state` |
+| `discord_guild_settings` | read/write, some destructive | `modify_guild`, `set_bot_nickname`, `get_widget_settings`, `get_widget`, `modify_widget_settings`, `get_widget_image_url`, `list_templates`, `get_template`, `create_template`, `sync_template`, `modify_template`, `delete_template`, `leave_guild`, `delete_integration` |
+| `discord_community` | read/write, some destructive | `list_automod_rules`, `get_automod_rule`, `create_automod_rule`, `modify_automod_rule`, `delete_automod_rule`, `get_onboarding`, `update_onboarding`, `get_welcome_screen`, `update_welcome_screen`, `get_membership_screening`, `update_membership_screening` |
+| `discord_expressions` | read/write, some destructive | `list_emojis`, `get_emoji`, `create_emoji`, `modify_emoji`, `delete_emoji`, `list_stickers`, `get_sticker`, `list_sticker_packs`, `get_sticker_pack`, `get_standard_sticker`, `create_sticker`, `modify_sticker`, `delete_sticker`, `list_default_sounds`, `list_sounds`, `get_sound`, `create_sound`, `modify_sound`, `delete_sound`, `play_sound`, `list_app_emojis`, `get_app_emoji`, `create_app_emoji`, `modify_app_emoji`, `delete_app_emoji` |
+| `discord_events` | read/write, some destructive | `list_events`, `get_event`, `create_event`, `modify_event`, `delete_event`, `list_event_subscribers`, `get_stage`, `start_stage`, `modify_stage`, `end_stage` |
+| `discord_integrations` | read/write, some destructive | `list_commands`, `get_command`, `upsert_command`, `modify_command`, `delete_command`, `bulk_overwrite_commands`, `list_command_permissions`, `get_command_permissions`, `get_application`, `modify_application`, `get_bot_profile`, `modify_bot_profile`, `get_role_connection_metadata`, `update_role_connection_metadata`, `list_skus`, `list_entitlements`, `get_entitlement`, `consume_entitlement`, `create_test_entitlement`, `delete_test_entitlement`, `list_sku_subscriptions`, `get_sku_subscription`, `get_activity_instance`, `list_channel_webhooks`, `list_guild_webhooks`, `get_webhook`, `create_webhook`, `modify_webhook`, `delete_webhook`, `execute_webhook`, `get_webhook_message`, `edit_webhook_message`, `delete_webhook_message` |
+| `discord_blueprints` | read/write | `plan`, `apply` |
+| `discord_direct_messages` | read/write, some destructive | `open`, `list`, `get`, `send`, `edit`, `delete` |
+| `discord_raw_request` | read/write, some destructive | single request |
+
+Upgrading from 0.1.x? See [Migrating to 0.2.0](docs/MIGRATION_0.2.md). Setting `DISCORD_LEGACY_TOOLS=true` publishes the 49 pre-0.2.0 tool names again for existing clients.
 
 Every guild call is limited to IDs in `DISCORD_ALLOWED_GUILD_IDS`. Direct messages have a separate `DISCORD_ALLOWED_USER_IDS` boundary, are empty by default, and verify the one-to-one DM recipient before every read or write. The raw escape hatch remains guild-scoped; it canonicalizes paths before authorization, verifies indirect guild/channel IDs in request bodies, and never becomes a general Discord request proxy.
 
-`discord_capabilities` reports or searches the grouped operation families without contacting Discord, so a client can discover a narrow capability without loading a separate tool for every endpoint. Three static MCP resources expose the capability index, safety model, and public-release checklist at `discord://capabilities`, `discord://safety`, and `discord://public-release`. The committed [machine-readable capability inventory](docs/capabilities.json) is generated from the real MCP handshake and records each tool's actions, schema size, schema digest, annotations, and resource count; CI fails if it drifts. Empty `204 No Content` responses are normalized to `{ "ok": true }`; webhook credentials and uploaded data URIs are redacted from previews and tool results.
+`discord_server` with `action: "search_capabilities"` reports or searches the grouped operation families without contacting Discord, so a client can discover a narrow capability without loading a separate tool for every endpoint. Three static MCP resources expose the capability index, safety model, and public-release checklist at `discord://capabilities`, `discord://safety`, and `discord://public-release`. The committed [machine-readable capability inventory](docs/capabilities.json) is generated from the real MCP handshake and records each tool's actions, schema size, schema digest, annotations, and resource count; CI fails if it drifts. Empty `204 No Content` responses are normalized to `{ "ok": true }`; webhook credentials and uploaded data URIs are redacted from previews and tool results.
 
 ## Coverage at a glance
 
@@ -97,6 +119,7 @@ DISCORD_MODE=read-only
 DISCORD_CONFIRMATION_TTL_SECONDS=300
 DISCORD_REQUEST_TIMEOUT_MS=15000
 DISCORD_REQUEST_RETRIES=3
+DISCORD_LEGACY_TOOLS=false
 ```
 
 Leave `DISCORD_ALLOWED_USER_IDS` empty unless the bot should communicate with specific users. Add only comma-separated Discord user IDs whose one-to-one DM access you intend to permit. Group DMs and arbitrary recipients are rejected.
@@ -124,7 +147,7 @@ tool_timeout_sec = 120
 
 Restart the client and export a snapshot before making changes. Review the channels, roles, forums, and permission overwrites while the server is still in `read-only` mode.
 
-For a public bot release, call `discord_health` with `action: "release_readiness"` and an allowlisted `guildId`. It verifies the current token/application identity, public-install setting, legal URLs, install scopes, command registration, visible Message Content flags, guild membership, and the bot's role permissions. It intentionally reports member-flow acceptance and Server Profile traits as manual checks. The result applies only to the application authenticated by the active token; it cannot inspect a separate product bot.
+For a public bot release, call `discord_server` with `action: "check_release_readiness"` and an allowlisted `guildId`. It verifies the current token/application identity, public-install setting, legal URLs, install scopes, command registration, visible Message Content flags, guild membership, and the bot's role permissions. It intentionally reports member-flow acceptance and Server Profile traits as manual checks. The result applies only to the application authenticated by the active token; it cannot inspect a separate product bot.
 
 Once the snapshot looks right, set `DISCORD_MODE=safe-write`, restart the MCP server, and apply ordinary changes. Keep destructive mode disabled until a specific deletion or moderation action is needed.
 
@@ -138,11 +161,11 @@ See `docs/API_COVERAGE.md` for the full capability map, safety model, and delibe
 
 Recommended flow:
 
-1. `discord_export_snapshot`
+1. `discord_server` with `action: "export_snapshot"`
 2. Adjust the blueprint to preserve intentional existing resources.
-3. `discord_plan_blueprint` or `discord_apply_blueprint` with `dryRun: true`.
+3. `discord_blueprints` with `action: "plan"`, or `action: "apply"` with `dryRun: true`.
 4. Review every planned action.
-5. Switch to `safe-write` and run `discord_apply_blueprint` with `dryRun: false`.
+5. Switch to `safe-write` and run `discord_blueprints` with `action: "apply"` and `dryRun: false`.
 6. Export another snapshot and verify the result.
 
 Blueprint channel mentions use `{{channel:key}}`; they are resolved to real clickable Discord mentions when a message is sent.

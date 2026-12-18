@@ -47,16 +47,16 @@ describe("advanced tool helpers", () => {
 
   it("searches grouped capabilities without requiring the full schema catalog", () => {
     expect(searchCapabilityFamilies("bulk delete")).toEqual({
-      messages: ["discord_message.bulk_delete"]
+      messages: ["discord_messages.bulk_delete"]
     });
     expect(searchCapabilityFamilies(undefined, "direct_messages")).toEqual({
       direct_messages: [
-        "discord_dm.open",
-        "discord_dm.list",
-        "discord_dm.get",
-        "discord_dm.send",
-        "discord_dm.edit",
-        "discord_dm.delete"
+        "discord_direct_messages.open",
+        "discord_direct_messages.list",
+        "discord_direct_messages.get",
+        "discord_direct_messages.send",
+        "discord_direct_messages.edit",
+        "discord_direct_messages.delete"
       ]
     });
   });
