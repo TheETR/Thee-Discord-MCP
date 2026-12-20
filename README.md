@@ -1,6 +1,6 @@
 # Thee Discord MCP
 
-[![CI](https://github.com/TheETR/Thee-Discord-MCP/actions/workflows/ci.yml/badge.svg)](https://github.com/TheETR/Thee-Discord-MCP/actions/workflows/ci.yml)
+[![CI](https://github.com/TheETR/Thee-Discord-MCP/actions/workflows/ci.yml/badge.svg)](https://github.com/TheETR/Thee-Discord-MCP/actions/workflows/ci.yml) [![TheeDiscordMCP MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/TheETR/Thee-Discord-MCP/badges/score.svg)](https://glama.ai/mcp/servers/TheETR/Thee-Discord-MCP)
 
 A safety-gated Discord administration MCP server built on Discord's official REST API. It combines broad guild management, dry-run planning, local resource tracking, audit reasons, and explicit safeguards around high-impact actions without turning every related operation into a separate tool.
 
