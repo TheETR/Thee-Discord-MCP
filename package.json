@@ -52,7 +52,7 @@
   },
   "dependencies": {
     "@discordjs/rest": "^2.6.3",
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "discord-api-types": "^0.38.64",
     "dotenv": "^18.0.10",
     "zod": "^4.6.7"
